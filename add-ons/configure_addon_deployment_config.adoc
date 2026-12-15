@@ -4,7 +4,7 @@
 = Set up the _AddOnDeploymentConfig_ to configure klusterlet add-ons
 
 [role="_abstract"]
-Set up the `AddOnDeploymentConfig` resource and apply specifications to any of the klusterlet add-ons on each of your managed clusters, such as the `nodeSelector` and `tolerations`.
+Set up the `AddOnDeploymentConfig` resource and apply specifications to any of the klusterlet add-ons on each of your managed clusters, such as the `nodeSelector`, `tolerations`, and `affinity`.
 
 .Procedure
 
@@ -23,6 +23,7 @@ spec:
   nodePlacement:
     nodeSelector: {<node-selector>}
     tolerations: {<tolerations>}
+    affinity: {<affinity>}
   resourceRequirements:
   - containerID: "<workload-kind>:<workload-name>:<container-name>"
     resources:
@@ -36,6 +37,7 @@ spec:
 * Replace `config-namespace` with the namespace of the `AddonDeploymentConfig` that you created.
 * Replace `<node-selector>` with your node selector.
 * Replace `<tolerations>` with your tolerations.
+* Optional: Replace `<affinity>` with your affinity rules, which use the standard Kubernetes `Affinity` type. Use a preferred node affinity rule to run add-on agents on infrastructure nodes when they exist and on worker nodes when they do not. The scheduler combines `nodeSelector` and `nodeAffinity` rules, so do not set `nodeSelector` if you want add-on agents to fall back to other nodes. See xref:../add-ons/configure_addon_node_affinity.adoc#configuring-addon-node-affinity[Prefer infrastructure nodes for add-ons by using node affinity].
 * List resource requirements here to override the `resources` of the add-on workload containers. If an add-on container matches more than one of the items in the list, the last matching configuration is applied.
 * Replace `<workload-kind>` with the kind of workload, for example: `deployment`. Replace `<workload-name>` with the name of the workload. Replace `<container-name>` with the name of the container.
 +
@@ -68,6 +70,7 @@ spec:
 
 .Additional resources
 
+* xref:../add-ons/configure_addon_node_affinity.adoc#configuring-addon-node-affinity[Prefer infrastructure nodes for add-ons by using node affinity]
 * xref:../add-ons/addon_overview.adoc#acm-managed-adv-config[Managed cluster advanced configuration]
 * xref:../add-ons/configure_klusterlet_addons_all.adoc#configuring-klusterlet-addons-all-managedclusters[Configure a klusterlet add-on for all managed clusters]
 * xref:../add-ons/configure_klusterlet_addons_single.adoc#configuring-klusterlet-addons-single-managedclusters[Configure a klusterlet add-on for a single managed cluster]

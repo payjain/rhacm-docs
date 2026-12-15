@@ -28,4 +28,6 @@ If you are using {mce-short} with {acm-short} installed afterwards, see the link
 
 * You can now add rich-text descriptions to the cluster details page to help with managing large fleets. Use the _Description_ field to annotate clusters with Markdown-formatted text and clickable links to per-cluster tools, such as monitoring dashboards, logging endpoints, and runbooks, which are displayed on the cluster overview page.
 
+* You can now set an `affinity` field in the `spec.nodePlacement` section of the `AddOnDeploymentConfig` resource. Use a preferred node affinity rule to run add-on agents on infrastructure nodes when they exist and on worker nodes when they do not, such as on {sno} and compact clusters, with one configuration for all cluster topologies. See link:../add-ons/configure_addon_node_affinity.adoc#configuring-addon-node-affinity[Prefer infrastructure nodes for add-ons by using node affinity].
+
 * You can navigate more easily between clusters with usability improvements on the hub cluster and managed cluster consoles. The managed cluster list contains a link to each managed cluster console, and the console for each managed cluster contains a link to the hub cluster.

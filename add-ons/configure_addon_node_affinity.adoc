@@ -1,0 +1,92 @@
+:_mod-docs-content-type: PROCEDURE
+
+[#configuring-addon-node-affinity]
+= Prefer infrastructure nodes for add-ons by using node affinity
+
+[role="_abstract"]
+Use the `affinity` field in the `AddOnDeploymentConfig` resource to set a scheduling preference for add-on agents on your managed clusters. Unlike `nodeSelector`, which is a hard constraint, a preferred node affinity rule lets add-on agents run on infrastructure nodes when those nodes exist, and run on worker nodes when they do not, such as on {sno} and compact clusters. You can use one `AddOnDeploymentConfig` for all of your cluster topologies.
+
+The `affinity` field is in the `spec.nodePlacement` section, with the `nodeSelector` and `tolerations` fields. The field uses the standard Kubernetes `Affinity` type, so you can also set `podAffinity` and `podAntiAffinity` rules. The field is available in the `v1alpha1` and `v1beta1` versions of the `AddOnDeploymentConfig` API.
+
+*Important:* The scheduler combines `nodeSelector` and `nodeAffinity` rules, and a node must meet both. If you set `nodeSelector` to the infrastructure node label, add-on agents cannot fall back to worker nodes. To prefer infrastructure nodes and fall back to worker nodes, do not set `nodeSelector`.
+
+.Prerequisites
+
+* You have access to the hub cluster with permissions to create `AddOnDeploymentConfig` resources and to patch `ClusterManagementAddOn` or `ManagedClusterAddOn` resources.
+* Infrastructure nodes on your managed clusters have the `node-role.kubernetes.io/infra` label and the `node-role.kubernetes.io/infra:NoSchedule` taint. See xref:../get_started/config_infra_nodes_acm.adoc#config-infra-node-acm[Configuring infrastructure nodes for {acm-short}].
+
+.Procedure
+
+. Create a file named `addondeploymentconfig.yaml` with the following content:
+
++
+[source,yaml]
+----
+apiVersion: addon.open-cluster-management.io/v1alpha1
+kind: AddOnDeploymentConfig
+metadata:
+  name: prefer-infra-nodes
+  namespace: open-cluster-management-hub
+spec:
+  nodePlacement:
+    affinity:
+      nodeAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 80
+          preference:
+            matchExpressions:
+            - key: node-role.kubernetes.io/infra
+              operator: Exists
+    tolerations:
+    - key: node-role.kubernetes.io/infra
+      operator: Exists
+      effect: NoSchedule
+----
++
+* The `preferredDuringSchedulingIgnoredDuringExecution` rule is a soft preference. If no node matches, the scheduler places the add-on agent on another node. If you use a `requiredDuringSchedulingIgnoredDuringExecution` rule instead, the add-on agent stays in the `Pending` state on any managed cluster that does not have a matching node.
+* Set a `weight` value from `1` to `100`. A higher value gives the preference more priority compared with other preferred rules.
+* The `tolerations` entry allows the add-on agent to run on infrastructure nodes that have the `NoSchedule` taint. Without the toleration, the scheduler cannot place the agent on infrastructure nodes, even when the affinity rule prefers them.
+* Do not set `nodeSelector` in this configuration, so that add-on agents can fall back to worker nodes.
+
+. Apply the `AddOnDeploymentConfig` resource on the hub cluster by running the following command:
+
++
+[source,bash]
+----
+oc apply -f addondeploymentconfig.yaml
+----
+
+. Attach the configuration to an add-on. Choose one of the following options:
+
+* To apply the configuration to the add-on on all managed clusters, see xref:../add-ons/configure_klusterlet_addons_all.adoc#configuring-klusterlet-addons-all-managedclusters[Configure a klusterlet add-on for all managed clusters].
+* To apply the configuration to the add-on on one managed cluster, see xref:../add-ons/configure_klusterlet_addons_single.adoc#configuring-klusterlet-addons-single-managedclusters[Configure a klusterlet add-on for a single managed cluster].
+
+.Verification
+
+. On a managed cluster, check that the add-on agent pod has the affinity rule by running the following command:
+
++
+[source,bash]
+----
+oc get pod <pod-name> -n open-cluster-management-agent-addon -o jsonpath='{.spec.affinity}'
+----
++
+Replace `<pod-name>` with the name of the add-on agent pod.
+
+. Check which node the add-on agent pod runs on by running the following command:
+
++
+[source,bash]
+----
+oc get pod <pod-name> -n open-cluster-management-agent-addon -o wide
+----
++
+On a managed cluster that has infrastructure nodes, the pod runs on an infrastructure node. On a {sno} or compact cluster without infrastructure nodes, the pod runs on a worker or control plane node that can schedule workloads.
+
+*Note:* An add-on applies the `affinity` setting only if the add-on supports it. Add-ons that are deployed from templates apply the setting to the agent pod automatically. Add-ons that are deployed from Helm charts receive the setting as the top-level `affinity` value, and the chart must use that value. If the agent pod does not have the affinity rule after you attach the configuration, the add-on does not support the setting.
+
+.Additional resources
+
+* xref:../add-ons/configure_addon_deployment_config.adoc#setting-addondeploymentconfig-klusterlet-addons[Set up the _AddOnDeploymentConfig_ to configure klusterlet add-ons]
+* xref:../get_started/config_infra_nodes_acm.adoc#config-infra-node-acm[Configuring infrastructure nodes for {acm-short}]
+* link:https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity[Affinity and anti-affinity] in the Kubernetes documentation

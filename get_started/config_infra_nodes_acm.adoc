@@ -63,5 +63,7 @@ spec:
       effect: NoSchedule
       operator: Exists
 ----
++
+*Note:* The `nodeSelector` setting is a hard constraint, so add-on agents cannot run on managed clusters that do not have infrastructure nodes, such as {sno} and compact clusters. To prefer infrastructure nodes and fall back to worker nodes, use a node affinity rule instead of `nodeSelector`. See link:../add-ons/configure_addon_node_affinity.adoc#configuring-addon-node-affinity[Prefer infrastructure nodes for add-ons by using node affinity].
 
 . If you used Red Hat OpenShift Data Foundation as a storage provisioner, make sure _Container Storage Interface_ pods can run on infrastructure nodes. Learn more at link:https://docs.redhat.com/it/documentation/red_hat_openshift_data_foundation/4.18/html/managing_and_allocating_storage_resources/managing-container-storage-interface-component-placements_rhodf#managing-container-storage-interface-component-placements_rhodf[Managing container storage interface (CSI) component placements] in the Red Hat OpenShift Data Foundation documentation.
