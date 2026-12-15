@@ -1,0 +1,77 @@
+:_mod-docs-content-type: PROCEDURE
+
+[#disabling-manifestworkreplicaset]
+= Disabling the _ManifestWorkReplicaSet_ feature gate (Technology Preview)
+
+[role="_abstract"]
+*Technology Preview*: The `ManifestWorkReplicaSet` feature gate is enabled by default. If you do not use `ManifestWorkReplicaSet` resources, you can disable the feature gate in the `cluster-manager` `ClusterManager` resource. The {mce-short} keeps the setting that you choose.
+
+*Important:* To disable the feature gate, set the mode to `Disable`. Do not remove the entry from the list. If the list does not have an entry for the `ManifestWorkReplicaSet` feature gate, the {mce-short} adds the entry again with the `Enable` mode.
+
+.Prerequisites
+
+* You have access to the hub cluster with permissions to edit the `ClusterManager` resource.
+
+.Procedure
+
+. View the current work feature gates by running the following command:
+
++
+[source,bash]
+----
+oc get clustermanager cluster-manager -o jsonpath='{.spec.workConfiguration.featureGates}'
+----
++
+The output resembles the following example:
++
+[source,json]
+----
+[{"feature":"ManifestWorkReplicaSet","mode":"Enable"}]
+----
+
+. Edit the `ClusterManager` resource by running the following command:
+
++
+[source,bash]
+----
+oc edit clustermanager cluster-manager
+----
+
+. In the `spec.workConfiguration.featureGates` list, change the mode of the `ManifestWorkReplicaSet` entry to `Disable`. Keep the other entries in the list. See the following example:
+
++
+[source,yaml]
+----
+spec:
+  workConfiguration:
+    featureGates:
+    - feature: ManifestWorkReplicaSet
+      mode: Disable
+----
+
+. Save the file and exit the editor.
+
+.Verification
+
+* Check that the mode is `Disable` by running the following command:
+
++
+[source,bash]
+----
+oc get clustermanager cluster-manager -o jsonpath='{.spec.workConfiguration.featureGates}'
+----
++
+The output resembles the following example:
++
+[source,json]
+----
+[{"feature":"ManifestWorkReplicaSet","mode":"Disable"}]
+----
+
+*Note:* The `cluster-manager-work-controller` deployment in the `open-cluster-management-hub` namespace is removed only when no other feature gate that needs the work controller, such as `CleanUpCompletedManifestWork`, is enabled.
+
+To enable the feature gate again, change the mode to `Enable`.
+
+.Additional resources
+
+* xref:../cluster_lifecycle/mwrs_intro.adoc#manifestworkreplicaset-intro[ManifestWorkReplicaSet (Technology Preview)]

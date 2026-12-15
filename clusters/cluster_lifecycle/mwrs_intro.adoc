@@ -1,0 +1,47 @@
+:_mod-docs-content-type: CONCEPT
+
+[#manifestworkreplicaset-intro]
+= ManifestWorkReplicaSet (Technology Preview)
+
+[role="_abstract"]
+*Technology Preview*: A `ManifestWorkReplicaSet` is a namespace-scoped resource on the hub cluster that deploys the same Kubernetes resources to every managed cluster that a placement selects. The `ManifestWorkReplicaSet` controller creates one `ManifestWork` for each selected managed cluster, and adds or removes `ManifestWork` resources when the placement decisions change.
+
+*Required access:* Cluster administrator
+
+The `ManifestWorkReplicaSet` feature gate is enabled by default. The {mce-short} adds the `ManifestWorkReplicaSet` feature gate with the `Enable` mode to the `spec.workConfiguration.featureGates` list of the `cluster-manager` `ClusterManager` resource, if the list does not already have an entry for the feature gate. If you already set the feature gate, the {mce-short} keeps your setting, and other work feature gates in the list are not changed.
+
+When the feature gate is enabled, the `cluster-manager-work-controller` deployment runs in the `open-cluster-management-hub` namespace on the hub cluster.
+
+The following example deploys a namespace to every managed cluster that the `placement-sample` placement selects:
+
+[source,yaml]
+----
+apiVersion: work.open-cluster-management.io/v1alpha1
+kind: ManifestWorkReplicaSet
+metadata:
+  name: mwrs-sample
+  namespace: mwrs-sample-ns
+spec:
+  placementRefs:
+  - name: placement-sample
+    rolloutStrategy:
+      type: All
+  manifestWorkTemplate:
+    workload:
+      manifests:
+      - apiVersion: v1
+        kind: Namespace
+        metadata:
+          name: sample-app
+----
+
+* The placement must be in the same namespace as the `ManifestWorkReplicaSet`, and the namespace must be bound to a `ManagedClusterSet`. See xref:../cluster_lifecycle/placement_overview.adoc#placement-overview[Placement overview].
+* The `rolloutStrategy` field sets how the `ManifestWork` resources are rolled out to the selected managed clusters. The `All` type applies the `ManifestWork` resources to all selected managed clusters at the same time.
+* The `manifestWorkTemplate` field uses the same format as the `spec` section of a `ManifestWork` resource.
+
+To turn off the `ManifestWorkReplicaSet` feature, see xref:../cluster_lifecycle/mwrs_disable.adoc#disabling-manifestworkreplicaset[Disabling the _ManifestWorkReplicaSet_ feature gate (Technology Preview)].
+
+.Additional resources
+
+* xref:../cluster_lifecycle/placement_intro.adoc#placement-intro[Placement]
+* xref:../cluster_lifecycle/mwrs_disable.adoc#disabling-manifestworkreplicaset[Disabling the _ManifestWorkReplicaSet_ feature gate (Technology Preview)]

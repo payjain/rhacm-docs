@@ -28,4 +28,6 @@ If you are using {mce-short} with {acm-short} installed afterwards, see the link
 
 * You can now add rich-text descriptions to the cluster details page to help with managing large fleets. Use the _Description_ field to annotate clusters with Markdown-formatted text and clickable links to per-cluster tools, such as monitoring dashboards, logging endpoints, and runbooks, which are displayed on the cluster overview page.
 
+* *Technology Preview:* The `ManifestWorkReplicaSet` feature gate is now enabled by default. You can use `ManifestWorkReplicaSet` resources to deploy the same resources to every managed cluster that a placement selects, without first enabling the feature gate in the `ClusterManager` resource. If you already set the feature gate, your setting is kept. See link:../clusters/cluster_lifecycle/mwrs_intro.adoc#manifestworkreplicaset-intro[ManifestWorkReplicaSet (Technology Preview)].
+
 * You can navigate more easily between clusters with usability improvements on the hub cluster and managed cluster consoles. The managed cluster list contains a link to each managed cluster console, and the console for each managed cluster contains a link to the hub cluster.
